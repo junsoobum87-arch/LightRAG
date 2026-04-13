@@ -44,12 +44,16 @@ async def claude_llm_func(
 ) -> str:
     """Adapter that LightRAG can call as ``llm_model_func``."""
     model = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-5")
+    # Anthropic API requires max_tokens; drop any caller-provided value to avoid
+    # passing it twice, then set a sensible default.
+    kwargs.pop("max_tokens", None)
     return await anthropic_complete_if_cache(
         model,
         prompt,
         system_prompt=system_prompt,
         history_messages=history_messages or [],
         api_key=os.getenv("ANTHROPIC_API_KEY"),
+        max_tokens=4096,
         **kwargs,
     )
 
